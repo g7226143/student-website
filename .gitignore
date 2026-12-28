@@ -1,0 +1,12 @@
+node_modules/
+.next/
+*.tsbuildinfo
+test-results/
+qa*.png
+
+.env*
+!.env.example
+*.pem
+before.png
+previous-room.png
+.vercel/
