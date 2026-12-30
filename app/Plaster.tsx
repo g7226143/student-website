@@ -4,7 +4,13 @@ import * as T from "three";
 import { useTexture } from "@react-three/drei";
 
 // Project the blind pattern in metres so it stays anchored as the camera moves.
-export default function Plaster({ day }: { day: boolean }) {
+export default function Plaster({
+  day,
+  still,
+}: {
+  day: boolean;
+  still: boolean;
+}) {
   const bump = useTexture("/wall-normal.webp");
   bump.wrapS = bump.wrapT = T.RepeatWrapping;
   const uniforms = useMemo(
@@ -13,12 +19,9 @@ export default function Plaster({ day }: { day: boolean }) {
   );
   const material = useRef<T.ShaderMaterial>(null!);
   useFrame((_, dt) => {
-    material.current.uniforms.sun.value = T.MathUtils.damp(
-      material.current.uniforms.sun.value,
-      +day,
-      3,
-      dt,
-    );
+    material.current.uniforms.sun.value = still
+      ? +day
+      : T.MathUtils.damp(material.current.uniforms.sun.value, +day, 3, dt);
   });
   return (
     <mesh position={[0.93, 1.5, -0.81]}>
@@ -56,7 +59,7 @@ export default function Plaster({ day }: { day: boolean }) {
  paint*=.3+.7*smoothstep(.0,.27,along);
  paint*=1.-.83*falloff(vec2(.08,.72),vec2(1.7,.35));
  paint*=1.-.83*falloff(vec2(1.,1.72),vec2(.207,1.79));
- paint*=max(.26,1.+grain*1.28+noise(p*9.)*.21+noise(p*34.)*.16+noise(p*119.)*.22);
+ paint*=max(.26,1.+grain*.87+noise(p*9.)*.16+noise(p*34.)*.10);
  gl_FragColor=vec4(paint,1.);
  #include <tonemapping_fragment>
  #include <colorspace_fragment>

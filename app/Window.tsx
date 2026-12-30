@@ -2,7 +2,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useTexture } from "@react-three/drei";
 import * as T from "three";
-import { Box, series, ink, rod } from "./Forms";
+import { RepeatBox, Box, series, ink, rod } from "./Forms";
 import { Model } from "./Assets";
 
 const vertex = `
@@ -33,7 +33,13 @@ const shafts = `
  float a=pow(1.-u,2.)*shape*(.35+.65*ribs);
  gl_FragColor=vec4(mix(vec3(.39,.76,.93),vec3(1.,.85,.59),light),a*(.051+light*.145));
  }`;
-export default function Window({ day }: { day: boolean }) {
+export default function Window({
+  day,
+  still,
+}: {
+  day: boolean;
+  still: boolean;
+}) {
   const city = useTexture("/bund.webp");
   city.colorSpace = T.SRGBColorSpace;
   const uniforms = useMemo(
@@ -43,12 +49,9 @@ export default function Window({ day }: { day: boolean }) {
   const frame = useRef<T.Group>(null!);
   const material = useRef<T.ShaderMaterial>(null!);
   useFrame((_, dt) => {
-    material.current.uniforms.light.value = T.MathUtils.damp(
-      material.current.uniforms.light.value,
-      +day,
-      3,
-      dt,
-    );
+    material.current.uniforms.light.value = still
+      ? +day
+      : T.MathUtils.damp(material.current.uniforms.light.value, +day, 3, dt);
     frame.current.rotation.x =
       0.12 + material.current.uniforms.light.value * 0.08;
   });
@@ -97,15 +100,14 @@ export default function Window({ day }: { day: boolean }) {
         b={0.009}
       />
       <group ref={frame} position={[0, 2.69, 0.12]}>
-        {series(19, (i) => (
-          <Box
-            key={i}
-            p={[0, -i * 0.044, 0]}
-            s={[2.81, 0.008, 0.068]}
-            r={[0.52, 0, 0]}
-            c="#594633"
-          />
-        ))}
+        <RepeatBox
+          count={19}
+          start={[0, 0, 0]}
+          step={[0, -0.044, 0]}
+          s={[2.81, 0.008, 0.068]}
+          tilt={0.52}
+          c="#594633"
+        />
         {[-1.226, -0.214, 0.959, 1.31].map((x) => (
           <group key={x}>
             {rod([x, 0, 0.025], [x, -0.813, 0.025], 0.0026, ink)}
@@ -127,16 +129,13 @@ export default function Window({ day }: { day: boolean }) {
     </group>
   );
 }
-export function Beams({ day }: { day: boolean }) {
+export function Beams({ day, still }: { day: boolean; still: boolean }) {
   const uniforms = useMemo(() => ({ light: { value: 0 } }), []);
   const material = useRef<T.ShaderMaterial>(null!);
   useFrame((_, dt) => {
-    material.current.uniforms.light.value = T.MathUtils.damp(
-      material.current.uniforms.light.value,
-      +day,
-      3,
-      dt,
-    );
+    material.current.uniforms.light.value = still
+      ? +day
+      : T.MathUtils.damp(material.current.uniforms.light.value, +day, 3, dt);
   });
   return (
     <group position={[-1.425, 2.25, -0.36]} rotation-z={-0.385}>

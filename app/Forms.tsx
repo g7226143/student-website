@@ -1,3 +1,5 @@
+import { useLayoutEffect, useMemo, useRef } from "react";
+import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { RoundedBox } from "@react-three/drei";
 import * as T from "three";
 import { art } from "./art";
@@ -22,7 +24,7 @@ function texture(name: string, tile: number) {
   }
   return cache.get(name)!;
 }
-function surface(c: string) {
+function surface(c: string, roughness = 1.16) {
   const kind =
     c === "wood"
       ? "wood"
@@ -40,7 +42,7 @@ function surface(c: string) {
         normalMap={texture(kind + "-normal", tile)}
         normalScale={new T.Vector2(0.62, 0.62)}
         roughnessMap={texture(kind + "-rough", tile)}
-        roughness={kind === "wood" ? 1.24 : 1}
+        roughness={kind === "wood" ? roughness : 1}
       />
     );
   }
@@ -49,7 +51,6 @@ function surface(c: string) {
   ) : (
     <meshStandardMaterial
       color={c}
-
       roughness={c === gold ? 0.27 : 0.79}
       metalness={c === gold ? 0.8 : c === ink ? 0.42 : 0}
     />
@@ -62,16 +63,16 @@ export function Box({ p, s, c, r, b }: Props) {
       rotation={r}
       args={s}
       radius={b}
-      smoothness={2}
+      smoothness={1}
       castShadow
       receiveShadow
     >
-      {surface(c)}
+      {surface(c, s[0] > 2 ? 1.02 : 1.16)}
     </RoundedBox>
   ) : (
     <mesh position={p} rotation={r} castShadow receiveShadow>
       <boxGeometry args={s} />
-      {surface(c)}
+      {surface(c, s[0] > 2 ? 1.02 : 1.16)}
     </mesh>
   );
 }
@@ -119,6 +120,7 @@ export function Print({
   r,
   lit = false,
   alpha = 1,
+  materialRef,
 }: {
   p: V;
   w: number;
@@ -127,14 +129,21 @@ export function Print({
   r?: V;
   lit?: boolean;
   alpha?: number;
+  materialRef?: React.Ref<T.MeshBasicMaterial>;
 }) {
   return (
     <mesh position={p} rotation={r} receiveShadow={lit} raycast={() => null}>
       <planeGeometry args={[w, h]} />
       {lit ? (
-        <meshStandardMaterial map={art(id)} />
+        <meshStandardMaterial
+          map={art(id)}
+          emissiveMap={art(id)}
+          emissive="#ffffff"
+          emissiveIntensity={0.44}
+        />
       ) : (
         <meshBasicMaterial
+          ref={materialRef}
           transparent
           depthWrite={false}
           opacity={alpha}
@@ -144,5 +153,57 @@ export function Print({
         />
       )}
     </mesh>
+  );
+}
+
+// Repeated architectural details share geometry, maps and a single draw call.
+export function RepeatBox({
+  count,
+  start,
+  step,
+  s: [w, h, d],
+  c,
+  b = 0,
+  tilt = 0,
+  radial = false,
+  roughness,
+}: {
+  count: number;
+  start: V;
+  step: V;
+  s: V;
+  c: string;
+  b?: number;
+  tilt?: number;
+  radial?: boolean;
+  roughness?: number;
+}) {
+  const mesh = useRef<T.InstancedMesh>(null!);
+  const geometry = useMemo(
+    () =>
+      b ? new RoundedBoxGeometry(w, h, d, 1, b) : new T.BoxGeometry(w, h, d),
+    [w, h, d, b],
+  );
+  useLayoutEffect(() => {
+    const item = new T.Object3D();
+    for (let i = 0; i < count; i++) {
+      item.position.set(...start).addScaledVector(new T.Vector3(...step), i);
+      item.rotation.set(tilt, 0, radial ? (i * Math.PI * 2) / count : 0);
+      if (radial) item.position.applyQuaternion(item.quaternion);
+      item.updateMatrix();
+      mesh.current.setMatrixAt(i, item.matrix);
+    }
+    mesh.current.instanceMatrix.needsUpdate = true;
+    mesh.current.computeBoundingSphere();
+  }, [count, start, step, tilt, radial]);
+  return (
+    <instancedMesh
+      ref={mesh}
+      args={[geometry, undefined, count]}
+      castShadow
+      receiveShadow
+    >
+      {surface(c, roughness)}
+    </instancedMesh>
   );
 }

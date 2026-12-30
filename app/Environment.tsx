@@ -4,7 +4,18 @@ import Plaster from "./Plaster";
 import { useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as T from "three";
-import { Box, Ball, rod, Tube, Print, series, ink, X, gold } from "./Forms";
+import {
+  RepeatBox,
+  Box,
+  Ball,
+  rod,
+  Tube,
+  Print,
+  series,
+  ink,
+  X,
+  gold,
+} from "./Forms";
 
 function Clock({ still }: { still: boolean }) {
   const hand = useRef<T.Group>(null!);
@@ -15,11 +26,14 @@ function Clock({ still }: { still: boolean }) {
     <group position={[-0.667, 1.936, -0.756]} scale={0.79}>
       <Tube p={[0, 0, 0]} s={[0.211, 0.211, 0.06]} r={X} c={gold} />
       <Tube p={[0, 0, 0.032]} s={[0.198, 0.198, 0.009]} r={X} c={ink} />
-      {series(12, (i) => (
-        <group key={i} rotation-z={(i * Math.PI) / 6}>
-          <Box p={[0, 0.166, 0.04]} s={[0.009, 0.031, 0.004]} c="#eee2c3" />
-        </group>
-      ))}
+      <RepeatBox
+        count={12}
+        start={[0, 0.166, 0.04]}
+        step={[0, 0, 0]}
+        s={[0.009, 0.031, 0.004]}
+        c="#eee2c3"
+        radial
+      />
       <Box
         p={[-0.052, 0.033, 0.045]}
         s={[0.124, 0.013, 0.005]}
@@ -47,21 +61,21 @@ export default function Environment({
 }) {
   return (
     <>
-      <Window day={day} />
-      <Beams day={day} />
-      <Plaster day={day} />
+      <Window day={day} still={still} />
+      <Beams day={day} still={still} />
+      <Plaster day={day} still={still} />
       <Box p={[0, 3, 1.9]} s={[7, 0.12, 6]} c="#303939" />
       {[3.3].map((x) => (
         <Box key={x} p={[x, 1.5, 2]} s={[0.1, 3, 6]} c="#1b3532" />
       ))}
-      {series(25, (i) => (
-        <Box
-          key={i}
-          p={[-3.24 + i * 0.27, -0.046, 2]}
-          s={[0.268, 0.09, 6]}
-          c="wood"
-        />
-      ))}
+      <RepeatBox
+        count={25}
+        roughness={1.32}
+        start={[-3.24, -0.046, 2]}
+        step={[0.27, 0, 0]}
+        s={[0.268, 0.09, 6]}
+        c="wood"
+      />
       <Box p={[0, 0.005, 1.36]} s={[3.26, 0.01, 2.7]} c="#263733" />
       <Box p={[0.24, 0.084, -0.786]} s={[5.6, 0.167, 0.07]} c={ink} />
       <Clock still={still} />

@@ -1,14 +1,19 @@
 import "./style.css";
-export const metadata = { title: "After Hours • Study Room" };
+import type { Metadata, Viewport } from "next";
+
+export const metadata: Metadata = {
+  title: "After Hours · Study room",
+  description:
+    "Plan a study session, focus with a timer, follow your progress and explore study groups in an interactive 3D room.",
+};
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#0b1917",
+};
+
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <head>
-        <link rel="preload" href="/student.glb" as="fetch" crossOrigin="anonymous" />
-        <link rel="preload" href="/laptop.glb" as="fetch" crossOrigin="anonymous" />
-        <link rel="preload" href="/potted-houseplant.glb" as="fetch" crossOrigin="anonymous" />
-        <link rel="preload" href="/basis_transcoder.wasm" as="fetch" crossOrigin="anonymous" />
-      </head>
       <body>{children}</body>
     </html>
   );

@@ -20,21 +20,18 @@ export default function Lighting({
     return obj;
   }, []);
   const pool = useRef<T.SpotLight>(null!);
-  const progress = useRef(0);
+  const progress = useRef(+day);
   useFrame(({ clock }, dt) => {
-    const f = (progress.current = T.MathUtils.damp(
-      progress.current,
-      +day,
-      3,
-      dt,
-    ));
+    const f = (progress.current = still
+      ? +day
+      : T.MathUtils.damp(progress.current, +day, 3, dt));
     lamp.current.intensity =
-      (0.419 - 0.39 * f) *
+      (0.305 - 0.293 * f) *
       (still ? 1 : 1 + 0.019 * Math.sin(clock.elapsedTime * 3));
-    pool.current.intensity = 1.08 - 0.99 * f;
+    pool.current.intensity = 0.93 - 0.88 * f;
     sun.current.intensity = 2.45 + 2.57 * f;
     sun.current.color.setRGB(0.13 + 0.87 * f, 0.61 + 0.28 * f, 1 - 0.18 * f);
-    fill.current.intensity = 0.57 + 1.23 * f;
+    fill.current.intensity = 0.7 + 1.1 * f;
   });
   return (
     <>
@@ -46,7 +43,7 @@ export default function Lighting({
         angle={1.04}
         penumbra={0.96}
         distance={1.78}
-        color="#ffbc77"
+        color="#ffcb91"
         castShadow={!low}
         shadow-mapSize={[512, 512]}
         shadow-radius={4}

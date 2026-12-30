@@ -5,7 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import { clone } from "three/examples/jsm/utils/SkeletonUtils.js";
 import * as T from "three";
 import { Model, useModel } from "./Assets";
-import type { V } from "./Forms";
+import { Box, Tube, ink, type V } from "./Forms";
 
 function seat(source: T.Group) {
   const person = clone(source);
@@ -77,6 +77,7 @@ function seat(source: T.Group) {
 }
 export default function Student({ still }: { still: boolean }) {
   const model = useModel("student");
+  const chair = useModel("office-chair");
   const { person, animate } = useMemo(() => seat(model), [model]);
   useFrame(({ clock }) => {
     if (!still) animate(clock.elapsedTime);
@@ -88,7 +89,21 @@ export default function Student({ still }: { still: boolean }) {
       onClick={(e) => e.stopPropagation()}
       onPointerOver={(e) => e.stopPropagation()}
     >
-      <Model name="office-chair" p={[0, 0, -0.035]} />
+      {chair.children.length ? (
+        <Model name="office-chair" p={[0, 0, -0.035]} />
+      ) : (
+        <group>
+          <Box p={[0, 0.46, 0]} s={[0.46, 0.067, 0.45]} c={ink} b={0.022} />
+          <Box
+            p={[0, 0.74, -0.225]}
+            s={[0.44, 0.57, 0.062]}
+            c={ink}
+            b={0.024}
+          />
+          <Tube p={[0, 0.23, 0]} s={[0.035, 0.035, 0.42]} c={ink} />
+          <Tube p={[0, 0.03, 0]} s={[0.26, 0.27, 0.06]} c={ink} />
+        </group>
+      )}
       {createPortal(<Headphones />, person.getObjectByName("head")!)}
       <primitive object={person} dispose={null} />
     </group>
