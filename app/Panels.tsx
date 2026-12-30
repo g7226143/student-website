@@ -2,133 +2,15 @@ import { Action } from "./items";
 import { useEffect, useRef, useState } from "react";
 import { Icon, featureIcons } from "./Icon";
 import { items } from "./items";
-import { timeText, type Study } from "./study";
+import { localDay, timeText, type Study } from "./study";
 
 type Props = { study: Study; open: (id: number) => void };
-function Planner({ study, open }: Props) {
-  const [adding, toggle] = useState(false);
-  const [minutes, duration] = useState(25);
-  const {
-    data: { tasks, session },
-    start,
-  } = study;
-  const date = new Date().toLocaleDateString("en-US", {
-    weekday: "long",
-    month: "short",
-    day: "numeric",
-  });
-  return (
-    <>
-      <p className="lead">
-        {date} · {tasks.filter((t) => t.done).length} of {tasks.length} tasks
-        complete
-      </p>
-      <div className="progress">
-        <span
-          style={{
-            width:
-              (tasks.filter((t) => t.done).length / tasks.length) * 100 + "%",
-          }}
-        />
-      </div>
-      {session && (
-        <button className="primary fill" onClick={() => open(Action.Study)}>
-          Return to timer · {timeText(study)} <Icon name="arrow" />
-        </button>
-      )}
-      <div className="rows">
-        {tasks.map((task, i) => (
-          <div className="task" key={i}>
-            <div>
-              <span className="micro">
-                {task.done
-                  ? "Completed"
-                  : session?.task === i
-                    ? "In session"
-                    : task.minutes + " min"}
-              </span>
-              <h3>{task.title}</h3>
-            </div>
-            {task.done ? (
-              <Icon name="check" />
-            ) : (
-              !session && (
-                <button
-                  className="small"
-                  aria-label={
-                    "Start " + task.minutes + " minutes · " + task.title
-                  }
-                  onClick={() => {
-                    start(i);
-                    open(Action.Study);
-                  }}
-                >
-                  <Icon name="play" /> Start
-                </button>
-              )
-            )}
-          </div>
-        ))}
-      </div>
-      {adding ? (
-        <form
-          className="add"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const input = e.currentTarget.elements.namedItem(
-              "task",
-            ) as HTMLInputElement;
-            if (!input.value.trim()) {
-              input.focus();
-              return;
-            }
-            study.add(input.value.trim(), minutes);
-            toggle(false);
-          }}
-        >
-          <label htmlFor="title">What will you study?</label>
-          <input
-            autoFocus
-            id="title"
-            name="task"
-            required
-            maxLength={80}
-            placeholder="e.g. Read chapter 4"
-          />
-          <div className="line" role="group" aria-label="Duration">
-            {[5, 15, 25, 45].map((m) => (
-              <button
-                type="button"
-                key={m}
-                className="small"
-                aria-pressed={minutes === m}
-                onClick={() => duration(m)}
-              >
-                {m} min
-              </button>
-            ))}
-          </div>
-          <div className="line">
-            <button type="submit" className="primary">
-              Save task
-            </button>
-            <button type="button" onClick={() => toggle(false)}>
-              Cancel
-            </button>
-          </div>
-        </form>
-      ) : (
-        <button className="fill" onClick={() => toggle(true)}>
-          <Icon name="plus" /> Add a task
-        </button>
-      )}
-    </>
-  );
-}
 function Focus({ study, open }: Props) {
   const { data, set, start, pause, stop, finish, finished } = study;
   const { session, tasks } = data;
-  const next = tasks.findIndex((t) => !t.done);
+  const next = tasks.findIndex(
+    (t) => !t.done && (!t.date || t.date <= localDay()),
+  );
   const [confirm, ask] = useState(false);
   return (
     <>
@@ -196,7 +78,10 @@ function Focus({ study, open }: Props) {
           ) : (
             <p>Your plan is complete. Add a task whenever you’re ready.</p>
           )}
-          <button className="fill" onClick={() => open(Action.Planner)}>
+          <button
+            className="fill"
+            onClick={() => window.location.assign("/planner")}
+          >
             {next < 0 ? "Add a task" : "Choose another task"}
             <Icon name="arrow" />
           </button>
@@ -281,7 +166,11 @@ function Growth({ study, open, awards }: Props & { awards: boolean }) {
       </div>
       <button
         className="primary fill"
-        onClick={() => open(study.data.session ? Action.Study : Action.Planner)}
+        onClick={() =>
+          study.data.session
+            ? open(Action.Study)
+            : window.location.assign("/planner")
+        }
       >
         {study.data.session
           ? "Return to timer"
@@ -354,7 +243,7 @@ export default function Panel({
   returnTo = "room",
   ...props
 }: Props & {
-  returnTo?: "room" | "Community";
+  returnTo?: "room" | "Community" | "Planner";
   mode: number;
   close: () => void;
   children: React.ReactNode;
@@ -401,7 +290,7 @@ export default function Panel({
             ? "Study circles"
             : items[mode]}
         </h2>
-        {mode === Action.Planner && <Planner {...props} />}
+
         {mode === Action.Study && <Focus {...props} />}
         {(mode === Action.Achievements || mode === Action.Growth) && (
           <Growth {...props} awards={mode === Action.Achievements} />

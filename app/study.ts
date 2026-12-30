@@ -1,6 +1,34 @@
 import { useCallback, useEffect, useState } from "react";
 
-export type Task = { title: string; minutes: number; done: boolean };
+export function localDay(time = Date.now()) {
+  const date = new Date(time);
+  return new Date(time - date.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10);
+}
+export type Task = {
+  title: string;
+  minutes: number;
+  done: boolean;
+  date?: string;
+  subject?: string;
+  priority?: "Low" | "Normal" | "High";
+  time?: string;
+  unestimated?: boolean;
+};
+function validTask(t: Task) {
+  return (
+    t &&
+    typeof t.title === "string" &&
+    Number.isInteger(t.minutes) &&
+    t.minutes > 0 &&
+    typeof t.done === "boolean" &&
+    (!t.date || /^\d{4}-\d\d-\d\d$/.test(t.date)) &&
+    (!t.time || typeof t.time === "string") &&
+    (!t.subject || typeof t.subject === "string") &&
+    (!t.priority || ["Low", "Normal", "High"].includes(t.priority))
+  );
+}
 export type Session = { task: number; remaining: number; ends: number | null };
 type Progress = {
   tasks: Task[];
@@ -32,15 +60,26 @@ export function useStudy() {
   useEffect(() => {
     try {
       const cached = localStorage.getItem(key);
+      if (!cached)
+        set({
+          ...initial,
+          tasks: initial.tasks.map((t) => ({ ...t, date: localDay() })),
+        });
       if (cached) {
         const p = JSON.parse(cached);
         if (
-          p.tasks?.length &&
+          Array.isArray(p.tasks) &&
+          p.tasks.every(validTask) &&
           p.groups &&
           p.completed &&
           (!p.session || p.tasks[p.session.task])
         )
-          set(p);
+          set({
+            ...p,
+            tasks: p.tasks.map((task: Task) =>
+              task.date ? task : { ...task, date: localDay() },
+            ),
+          });
       }
     } catch {
       setLocal(false);
@@ -117,12 +156,16 @@ export function useStudy() {
     set,
     local,
     now,
+    loaded,
     finished,
     start,
     pause,
     finish,
     add(title: string, minutes: number) {
-      set({ ...data, tasks: [...tasks, { title, minutes, done: false }] });
+      set({
+        ...data,
+        tasks: [...tasks, { title, minutes, done: false, date: localDay() }],
+      });
     },
     stop() {
       set({ ...data, session: null });

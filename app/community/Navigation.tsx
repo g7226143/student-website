@@ -21,6 +21,13 @@ export function Navigation({
           <span>Study room</span>
         </a>
         {dock.map((id) => {
+          if (id === Action.Planner)
+            return (
+              <a key={id} href="/planner">
+                <Icon name={featureIcons[id]} />
+                <span>{items[id]}</span>
+              </a>
+            );
           const here = id === Action.Community;
           return (
             <button

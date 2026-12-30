@@ -185,6 +185,10 @@ export default function Page() {
       end();
       label(-1);
       dismiss(true);
+      if (id === Action.Planner) {
+        window.location.assign("/planner");
+        return;
+      }
       if (id === Action.Community) {
         window.location.assign("/community");
         return;
@@ -508,4 +512,3 @@ export default function Page() {
     </main>
   );
 }
-

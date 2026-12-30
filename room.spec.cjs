@@ -41,7 +41,7 @@ test("Keyboard, focus return, no WebGL, lighting and all shortcuts", async ({
   await expect(page.locator("main")).toHaveAttribute("data-room", "failed");
   await button(page, "Daylight").click();
   await expect(button(page, "Night mode")).toBeVisible();
-  for (const name of ["Planner", "Planner", "Study", "Growth"]) {
+  for (const name of ["Study", "Growth"]) {
     const trigger = button(page, name);
     await trigger.focus();
     await page.keyboard.press("Enter");
@@ -76,7 +76,7 @@ test("Timer, note, sample progress and group preview persist locally", async ({
     page.getByText("0 focus minutes · 1 sample session"),
   ).toBeVisible();
   await page.keyboard.press("Escape");
-  await button(page, "Community").click();
+  await page.getByRole("link", { name: "Community" }).click();
   await expect(page).toHaveURL(url + "/community");
   await button(page, "Study circles").click();
   await button(page, "Join Physics lab preview").click();
@@ -89,9 +89,9 @@ test("Custom task and ordinary timer finish without preview credit", async ({
   await page.clock.install();
   await still(page);
   await button(page, "Planner").click();
-  await button(page, "Add a task").click();
-  await page.getByLabel("What will you study?").fill("Read Act II");
-  await button(page, "5 min").click();
+  await button(page, "Add task").click();
+  await page.getByLabel("Task title").fill("Read Act II");
+  await page.getByLabel("Estimated minutes").fill("5");
   await button(page, "Save task").click();
   await page
     .getByRole("button", { name: /Start 5 minutes · Read Act II/ })
@@ -124,10 +124,12 @@ test("Short and narrow screens keep all study shortcuts and dialog controls reac
       await expect(button(page, name)).toBeInViewport({ ratio: 0.98 });
     }
     await button(page, "Planner").click();
-    await button(page, "Add a task").click();
-    await expect(page.getByRole("textbox")).toBeEditable();
-    await button(page, "Close and return to room").click();
-    await expect(button(page, "Planner")).toBeFocused();
+    await button(page, "Add task").click();
+    await expect(page.getByLabel("Task title")).toBeEditable();
+    await button(page, "Close").click();
+    await expect(button(page, "Add task")).toBeFocused();
+    await page.getByRole("link", { name: "Study room" }).click();
+    await expect(page.locator("main")).toHaveAttribute("data-room", "still");
   }
 });
 
@@ -140,8 +142,8 @@ test("Loss of an essential model keeps the planner accessible", async ({
     timeout: 100000,
   });
   await button(page, "Planner").click();
-  await expect(heading(page, "Planner")).toBeVisible();
-  await expect(button(page, "Add a task")).toBeEnabled();
+  await expect(page).toHaveURL(url + "/planner");
+  await expect(button(page, "Add task")).toBeEnabled();
 });
 
 test.describe("Live WebGL", () => {
@@ -173,7 +175,7 @@ test.describe("Live WebGL", () => {
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog")).toHaveCount(0);
     }
-    await check(261, 313, "Planner");
+
     await check(182, 477, "Achievements");
     await check(279, 545, "Study");
     await button(page, "Shelf").click();
@@ -199,7 +201,8 @@ test.describe("Live WebGL", () => {
     );
     await page.touchscreen.tap(336, 432);
     await expect(button(page, "Night mode")).toBeVisible({ timeout: 30000 });
+    await page.touchscreen.tap(261, 313);
+    await expect(page).toHaveURL(url + "/planner", { timeout: 30000 });
     expect(errors).toEqual([]);
   });
 });
-

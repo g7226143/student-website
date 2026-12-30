@@ -53,7 +53,7 @@ test("Direct Community visit, local actions, sorting, filters, keyboard and tool
   await expect(button(first, "Comments")).toBeFocused();
   await button(page, "Study Materials").click();
   await expect(first).toContainText("Integration practice.pdf");
-  await button(page, "Preview attachment").click();
+  await button(first, "Preview attachment").click();
   await expect(dialog).toContainText("Integrate");
   await button(dialog, "Close").click();
   await button(page, "Doubts").click();
@@ -77,7 +77,7 @@ test("Direct Community visit, local actions, sorting, filters, keyboard and tool
   await page.getByRole("searchbox").fill("enzyme");
   await expect(page.locator("article")).toHaveCount(1);
   await page.getByRole("searchbox").fill("");
-  for (const tool of ["Planner", "Study", "Growth", "Study circles"]) {
+  for (const tool of ["Study", "Growth", "Study circles"]) {
     await button(page, tool).click();
     await expect(
       dialog.getByRole("heading", { name: tool, exact: true }),
