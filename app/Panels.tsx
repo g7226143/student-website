@@ -1,3 +1,4 @@
+import { useGrowth } from "./growth/useGrowth";
 import { Action } from "./items";
 import { useEffect, useRef, useState } from "react";
 import { Icon, featureIcons } from "./Icon";
@@ -5,7 +6,13 @@ import { items } from "./items";
 import { localDay, timeText, type Study } from "./study";
 
 type Props = { study: Study; open: (id: number) => void };
-function Focus({ study, open }: Props) {
+function Focus({
+  study,
+  returnGrowth,
+}: {
+  study: Study;
+  returnGrowth: () => void;
+}) {
   const { data, set, start, pause, stop, finish, finished } = study;
   const { session, tasks } = data;
   const next = tasks.findIndex(
@@ -50,7 +57,6 @@ function Focus({ study, open }: Props) {
             className="quiet"
             onClick={() => {
               finish(true);
-              open(Action.Growth);
             }}
           >
             Preview completion <Icon name="arrow" />
@@ -61,7 +67,7 @@ function Focus({ study, open }: Props) {
           {finished && (
             <div className="notice">
               <p>{finished}</p>
-              <button onClick={() => open(Action.Growth)}>
+              <button onClick={() => returnGrowth()}>
                 See your growth <Icon name="arrow" />
               </button>
             </div>
@@ -114,72 +120,37 @@ function Focus({ study, open }: Props) {
     </>
   );
 }
-function Growth({ study, open, awards }: Props & { awards: boolean }) {
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
-  const week = study.data.completed.filter((c) => c.when >= start.getTime());
-  const count = week.length;
-  const samples = week.filter((c) => c.sample).length;
-  const minutes = week.reduce((sum, c) => sum + (c.sample ? 0 : c.minutes), 0);
-  const badges = (
-    <div className="badges">
-      <h3>Sample achievements</h3>
-      {[
-        ["First light", "Completed a sunrise study session"],
-        ["In the zone", "Focused for 60 minutes"],
-        ["On a roll", "Studied for seven days straight"],
-      ].map(([title, subtitle], i) => (
-        <div key={title} className="badge">
-          <span className="medal">
-            <Icon name={i === 0 ? "sun" : i === 1 ? "timer" : "trophy"} />
-          </span>
-          <div>
-            <h3>{title}</h3>
-            <p>{subtitle}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+function Laptop({ study, open }: Props) {
+  const { badges, earned, error } = useGrowth(study.data.tasks);
+  const next = badges.find((b) => !b.earned);
   return (
     <>
-      {awards && badges}
       <div className="group weekly">
-        <span className="micro">This week · Goal of 5 sessions</span>
+        <span className="micro">Your milestones</span>
         <strong>
-          {count} {count === 1 ? "session" : "sessions"}
+          {earned.length} of {badges.length} badges earned
         </strong>
-        <div className="bars">
-          {[1, 2, 3, 4, 5].map((i) => (
-            <i key={i} className={i <= count ? "lit" : ""} />
-          ))}
-        </div>
-        <p>
-          {minutes} focus minutes
-          {samples > 0 &&
-            " · " +
-              samples +
-              " sample " +
-              (samples === 1 ? "session" : "sessions")}
-        </p>
+        {error && <p>Saved plans unavailable.</p>}
+        {earned.map((b) => (
+          <p key={b.name}>
+            <Icon name="trophy" /> {b.name}
+          </p>
+        ))}
+        {next && (
+          <p>
+            Next · {next.criteria} ({next.value}/{next.goal})
+          </p>
+        )}
       </div>
       <button
         className="primary fill"
-        onClick={() =>
-          study.data.session
-            ? open(Action.Study)
-            : window.location.assign("/planner")
-        }
+        onClick={() => window.location.assign("/growth#achievements")}
       >
-        {study.data.session
-          ? "Return to timer"
-          : count
-            ? "Plan another session"
-            : "Plan your first session"}{" "}
-        <Icon name="arrow" />
+        View all achievements <Icon name="arrow" />
       </button>
-      {!awards && badges}
+      <button className="fill" onClick={() => open(Action.Study)}>
+        {study.data.session ? "Return to timer" : "Open Study"}
+      </button>
     </>
   );
 }
@@ -243,7 +214,7 @@ export default function Panel({
   returnTo = "room",
   ...props
 }: Props & {
-  returnTo?: "room" | "Community" | "Planner";
+  returnTo?: "room" | "Community" | "Planner" | "Growth";
   mode: number;
   close: () => void;
   children: React.ReactNode;
@@ -291,10 +262,17 @@ export default function Panel({
             : items[mode]}
         </h2>
 
-        {mode === Action.Study && <Focus {...props} />}
-        {(mode === Action.Achievements || mode === Action.Growth) && (
-          <Growth {...props} awards={mode === Action.Achievements} />
+        {mode === Action.Study && (
+          <Focus
+            study={props.study}
+            returnGrowth={() =>
+              returnTo === "Growth"
+                ? close()
+                : window.location.assign("/growth")
+            }
+          />
         )}
+        {mode === Action.Achievements && <Laptop {...props} />}
         {mode === Action.Community && <Community {...props} />}
         {mode === Action.Settings && children}
         {mode !== Action.Settings && (

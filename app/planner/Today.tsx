@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { localDay, type Study, type Task } from "../study";
+import { taskId, localDay, type Study, type Task } from "../study";
 import { Sheet } from "../community/Sheet";
 import c from "../community/community.module.css";
 import { Icon } from "../Icon";
@@ -152,7 +152,13 @@ export function Today({
                     study.set({
                       ...study.data,
                       tasks: tasks.map((v, j) =>
-                        j === t.index ? { ...v, done: !v.done } : v,
+                        j === t.index
+                          ? {
+                              ...v,
+                              done: !v.done,
+                              completedAt: v.done ? undefined : Date.now(),
+                            }
+                          : v,
                       ),
                     });
                 }}
@@ -222,6 +228,7 @@ export function TaskEditor({
     t = tasks[index];
   const [item, set] = useState<Task>(
     t ?? {
+      id: taskId(),
       title: "",
       minutes: 25,
       done: false,

@@ -21,9 +21,9 @@ export function Navigation({
           <span>Study room</span>
         </a>
         {dock.map((id) => {
-          if (id === Action.Planner)
+          if (id === Action.Planner || id === Action.Growth)
             return (
-              <a key={id} href="/planner">
+              <a key={id} href={id === Action.Planner ? "/planner" : "/growth"}>
                 <Icon name={featureIcons[id]} />
                 <span>{items[id]}</span>
               </a>

@@ -18,6 +18,7 @@ import {
   type View,
 } from "./items";
 import { Icon, featureIcons } from "./Icon";
+import { useGrowth } from "./growth/useGrowth";
 import Panel from "./Panels";
 import { timeText, useStudy } from "./study";
 
@@ -89,6 +90,7 @@ export default function Page() {
   const tooltip = useRef<HTMLSpanElement>(null);
   const study = useStudy();
   const session = study.data.session;
+  const { earned } = useGrowth(study.data.tasks);
   const live = status === "live";
   const loading = status === "checking" || status === "loading";
   const panel = mode >= 0 && !zooming;
@@ -185,6 +187,10 @@ export default function Page() {
       end();
       label(-1);
       dismiss(true);
+      if (id === Action.Growth) {
+        window.location.assign("/growth");
+        return;
+      }
       if (id === Action.Planner) {
         window.location.assign("/planner");
         return;
@@ -278,6 +284,7 @@ export default function Page() {
                 pins,
                 labels,
               }}
+              earned={earned.length}
               reduced={paused}
               blocked={panel}
             />

@@ -42,6 +42,12 @@ function valid(p: Plan) {
     )
   );
 }
+export function readPlans(): Plan[] {
+  const data = JSON.parse(localStorage.getItem(key) ?? "[]");
+  if (!Array.isArray(data) || !data.every(valid))
+    throw new Error("Invalid saved plans");
+  return data;
+}
 const budgetKey = "after-hours:daily-budget:v1";
 export const defaultBudget = 120;
 function validBudget(n: number) {
@@ -65,9 +71,7 @@ export function usePlanner() {
     try {
       const minutes = Number(localStorage.getItem(budgetKey));
       if (validBudget(minutes)) changeBudget(minutes);
-      const stored = JSON.parse(localStorage.getItem(key) ?? "[]");
-      if (Array.isArray(stored) && stored.every(valid)) set(stored);
-      else persist(false);
+      set(readPlans());
     } catch {
       persist(false);
     }
@@ -97,13 +101,20 @@ export function usePlanner() {
     );
   }
   function toggle(id: string, i: number) {
+    const time = Date.now();
     set((list) =>
       list.map((p) =>
         p.id === id
           ? {
               ...p,
               steps: p.steps.map((s, j) =>
-                i === j ? { ...s, done: !s.done } : s,
+                i === j
+                  ? {
+                      ...s,
+                      done: !s.done,
+                      completedAt: s.done ? undefined : time,
+                    }
+                  : s,
               ),
             }
           : p,

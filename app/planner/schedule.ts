@@ -22,6 +22,7 @@ export type Step = {
   date: string;
   minutes: number;
   done: boolean;
+  completedAt?: number;
 };
 export type Plan = Draft & { steps: Step[]; due: number };
 export const estimate = (t: Topic) => t.minutes ?? 25;

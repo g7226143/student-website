@@ -50,6 +50,7 @@ function Quality({ drop }: { drop: () => void }) {
 export default function Room(
   props: Controls & {
     day: boolean;
+    earned: number;
     select: (id: number) => void;
     label: (id: number) => void;
     fail: () => void;
@@ -94,7 +95,7 @@ export default function Room(
           <Camera {...props} gesture={gesture} />
           <Lighting {...{ day, still, low }} />
           <Environment {...{ day, still }} />
-          <Desk />
+          <Desk earned={props.earned} />
           <Student still={still} />
           <Shelf />
           <Planner />

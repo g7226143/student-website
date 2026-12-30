@@ -1,0 +1,383 @@
+.root .bar,
+.line,
+.between,
+.tabs,
+.badge,
+.private,
+.board li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.root .bar,
+.between {
+  justify-content: space-between;
+}
+.root .bar {
+  min-height: 82px;
+}
+.root .jump {
+  background: var(--lime);
+  color: #14261e;
+  padding: 0 18px;
+  border-radius: 32px;
+  min-height: 46px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: bold;
+}
+.root .jump:hover {
+  filter: brightness(1.06);
+}
+.root .work {
+  display: grid;
+  gap: 18px;
+  scroll-margin-top: 115px;
+}
+.work > p:first-of-type {
+  margin-top: -10px;
+}
+.root :is(.work, .board) p,
+.root small {
+  color: var(--sub);
+  font:
+    14px/1.55 Arial,
+    sans-serif;
+}
+.root small {
+  color: var(--dim);
+  font-size: 13px;
+}
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: 24px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.card h2 {
+  font: normal clamp(23px, 2vw, 30px)/1.12 var(--serif);
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.between {
+  flex-wrap: wrap;
+}
+.between small,
+.board small {
+  display: block;
+}
+.root .tabs {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.root .tabs button {
+  border: 1px solid var(--line);
+  color: var(--sub);
+  padding: 0 14px;
+}
+.root .tabs button:hover {
+  border-color: var(--accent);
+}
+.root .tabs button[aria-pressed="true"] {
+  color: #14261e;
+  background: var(--lime);
+  font-weight: bold;
+}
+.overview {
+  display: grid;
+  gap: 14px;
+}
+.root .overview a,
+.percent,
+.line svg,
+.card .between > strong,
+.stats strong {
+  color: var(--accent);
+}
+.root .overview a {
+  font-size: 14px;
+  min-height: 36px;
+}
+.overview a:hover {
+  text-decoration: underline;
+}
+.number {
+  font: normal 60px/1 var(--serif);
+  letter-spacing: -0.05em;
+}
+.number span {
+  font-size: 27px;
+  color: var(--sub);
+  letter-spacing: -0.02em;
+}
+.percent {
+  font: normal 34px var(--serif);
+}
+.track,
+.column {
+  background: var(--soft);
+  border-radius: 12px;
+  height: 8px;
+  overflow: hidden;
+}
+.track span,
+.column span {
+  display: block;
+  background: var(--accent);
+  height: 100%;
+  transform-origin: left;
+  transition: transform 0.26s ease;
+}
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  border-block: 1px solid var(--line);
+  padding: 18px 0;
+}
+.stats > div {
+  flex: 1;
+  min-width: 110px;
+}
+.stats strong {
+  font: normal 30px var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+.stats p {
+  margin-top: 4px;
+}
+.card > p {
+  margin-top: 8px;
+}
+.overview > p {
+  margin: 0;
+}
+.graph {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 22px 0 0;
+  gap: 5px;
+  text-align: center;
+}
+.column {
+  height: 95px;
+  width: min(66%, 42px);
+  margin: 6px auto;
+}
+.column span {
+  transform-origin: bottom;
+  border-radius: 10px;
+}
+.graph b {
+  font-size: 14px;
+}
+.subject {
+  margin-top: 20px;
+}
+.subject .track,
+.badge .track {
+  margin-top: 9px;
+  height: 6px;
+}
+.badges {
+  scroll-margin-top: 105px;
+}
+.badge {
+  gap: 15px;
+  border-top: 1px solid var(--line);
+  padding: 18px 0;
+  margin-top: 10px;
+}
+.badge + .badge {
+  margin: 0;
+}
+.badge:last-child {
+  padding-bottom: 2px;
+}
+.badge > div {
+  flex: 1;
+}
+.badge h3 {
+  font-size: 16px;
+}
+.badge p {
+  margin-top: 4px;
+}
+.medal,
+.avatar {
+  width: 46px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--soft);
+  color: var(--sub);
+  flex: none;
+  border: 1px solid var(--line);
+}
+.badge[data-earned="true"] .medal,
+.board li[data-top="true"] .avatar {
+  background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+  color: var(--accent);
+}
+.badge[data-earned="true"] small {
+  color: var(--accent);
+}
+.board {
+  padding: 20px;
+  align-self: start;
+}
+.board h2 {
+  font-size: 24px;
+}
+.board .tabs {
+  margin: 18px 0;
+}
+.board .tabs button {
+  flex: 1;
+  padding: 0 6px;
+}
+.board ol {
+  padding: 0;
+  margin: 8px 0 16px;
+  list-style: none;
+}
+.board li {
+  border-bottom: 1px solid var(--line);
+  padding: 15px 0;
+  gap: 9px;
+  font-size: 14px;
+}
+.board li span {
+  color: var(--dim);
+  font-size: 13px;
+  min-width: 18px;
+}
+.board li[data-top="true"] span {
+  color: #efc987;
+}
+.root[data-light="true"] .board li[data-top="true"] span {
+  color: #89550d;
+}
+.avatar {
+  width: 33px;
+  font: normal 14px var(--serif);
+}
+.board li b {
+  margin-left: auto;
+  color: var(--accent);
+  font-size: 17px;
+}
+.board li small {
+  font-size: 12px;
+}
+.private {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  color: var(--accent);
+  font-size: 14px;
+}
+.private svg {
+  flex: none;
+}
+@media (min-width: 986px) {
+  .root {
+    --columns: minmax(158px, 0.68fr) minmax(0, 2.25fr) minmax(285px, 1.08fr);
+    --gap: clamp(16px, 2.4vw, 40px);
+  }
+}
+@media (max-width: 985px) {
+  .board {
+    grid-column: 2;
+  }
+}
+@media (max-width: 800px) {
+  .board {
+    grid-column: 1;
+  }
+  .root .bar {
+    min-height: 68px;
+  }
+  .badges {
+    scroll-margin-top: 12px;
+  }
+}
+@media (max-width: 530px) {
+  .card {
+    padding: 17px;
+  }
+  .root .jump {
+    padding: 0 11px;
+    font-size: 13px;
+  }
+  .root .jump svg {
+    display: none;
+  }
+  .root .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .root .tabs button {
+    padding: 0 5px;
+  }
+  .stats {
+    gap: 12px;
+  }
+  .number {
+    font-size: 47px;
+  }
+  .badge {
+    gap: 11px;
+  }
+  .badge .between {
+    gap: 4px;
+  }
+  .medal {
+    width: 38px;
+  }
+  .root .bar {
+    gap: 4px;
+  }
+  .root .bar > div {
+    gap: 5px;
+  }
+}
+@media (max-width: 365px) {
+  .root .bar .brand {
+    font-size: 17px;
+  }
+  .root .jump {
+    padding: 0 7px;
+    font-size: 12px;
+  }
+  .root .bar a:first-child svg {
+    display: none;
+  }
+}
+@keyframes earned {
+  from {
+    opacity: 0.4;
+    transform: scale(0.9);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .badge[data-new="true"] .medal {
+    animation: earned 0.28s ease-out;
+  }
+  .stats strong {
+    animation: earned 0.2s ease-out;
+  }
+}
+.board li[data-top="true"] {
+  background: color-mix(in srgb, var(--accent) 5%, transparent);
+  border: 1px solid var(--line);
+  padding: 12px 9px;
+  border-radius: 14px;
+  margin: 7px 0;
+}
+.board li[data-top="true"] b {
+  font-size: 20px;
+}

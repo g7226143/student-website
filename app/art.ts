@@ -38,7 +38,7 @@ export function art(key: string) {
     );
     c.fillStyle = g;
     c.fillRect(0, 0, 1024, 1024);
-  } else if (key === "screen" || key === "day-screen") {
+  } else if (key.startsWith("screen:")) {
     const g = c.createLinearGradient(0, 0, 150, 990);
     g.addColorStop(0, "#061526");
     g.addColorStop(0.54, "#427a89");
@@ -68,10 +68,14 @@ export function art(key: string) {
       }
     }
     c.textAlign = "center";
-    c.font = "300 170px Segoe UI";
+    c.font = "bold 114px Segoe UI";
     c.fillStyle = "#f1ffff";
-    c.fillText(key === "screen" ? "22:14" : "09:14", 512, 322);
-    text("A F T E R   H O U R S     /     F O C U S", 512, 389, 24);
+    c.fillText(
+      key === "screen:1" ? "1 BADGE" : key.split(":")[1] + " BADGES",
+      512,
+      322,
+    );
+    text("A F T E R   H O U R S     /     G R O W T H", 512, 389, 24);
     c.fillStyle = "#10242fd9";
     c.beginPath();
     c.roundRect(310, 843, 404, 99, 47);

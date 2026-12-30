@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useRef } from "react";
 
 export function localDay(time = Date.now()) {
   const date = new Date(time);
@@ -6,7 +6,15 @@ export function localDay(time = Date.now()) {
     .toISOString()
     .slice(0, 10);
 }
+export function taskId() {
+  return (
+    crypto.randomUUID?.() ??
+    Array.from(crypto.getRandomValues(new Uint32Array(4))).join("-")
+  );
+}
 export type Task = {
+  id?: string;
+  completedAt?: number;
   title: string;
   minutes: number;
   done: boolean;
@@ -50,7 +58,18 @@ const initial: Progress = {
   notes: "",
 };
 const key = "after-hours:progress:v1";
+function validProgress(p: Progress) {
+  return (
+    p &&
+    Array.isArray(p.tasks) &&
+    p.tasks.every(validTask) &&
+    Array.isArray(p.groups) &&
+    Array.isArray(p.completed) &&
+    (!p.session || p.tasks[p.session.task])
+  );
+}
 export function useStudy() {
+  const fromStorage = useRef<Progress | null>(null);
   const [data, set] = useState(initial);
   const [local, setLocal] = useState(true);
   const [loaded, ready] = useState(false);
@@ -63,32 +82,49 @@ export function useStudy() {
       if (!cached)
         set({
           ...initial,
-          tasks: initial.tasks.map((t) => ({ ...t, date: localDay() })),
+          tasks: initial.tasks.map((t) => ({
+            ...t,
+            id: taskId(),
+            date: localDay(),
+          })),
         });
       if (cached) {
         const p = JSON.parse(cached);
-        if (
-          Array.isArray(p.tasks) &&
-          p.tasks.every(validTask) &&
-          p.groups &&
-          p.completed &&
-          (!p.session || p.tasks[p.session.task])
-        )
+        if (validProgress(p))
           set({
             ...p,
-            tasks: p.tasks.map((task: Task) =>
-              task.date ? task : { ...task, date: localDay() },
-            ),
+            tasks: p.tasks.map((task: Task) => ({
+              ...task,
+              id: task.id || taskId(),
+              date: task.date || localDay(),
+            })),
           });
+        else setLocal(false);
       }
     } catch {
       setLocal(false);
     }
     ready(true);
     clock(Date.now());
+    // Keep an open room and Growth in step with Planner in another tab.
+    function sync(event: StorageEvent) {
+      if (event.key !== key || !event.newValue) return;
+      try {
+        const incoming: Progress = JSON.parse(event.newValue);
+        if (validProgress(incoming)) {
+          fromStorage.current = incoming;
+          set(incoming);
+          clock(Date.now());
+        }
+      } catch {
+        /* Leave the currently loaded records intact. */
+      }
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
   }, []);
   useEffect(() => {
-    if (local && loaded) {
+    if (local && loaded && data !== fromStorage.current) {
       try {
         localStorage.setItem(key, JSON.stringify(data));
       } catch {
@@ -106,14 +142,19 @@ export function useStudy() {
         ...prev,
         session: null,
         tasks: prev.tasks.map((t, i) =>
-          i === s.task ? { ...t, done: true } : t,
+          i === s.task && !sample
+            ? { ...t, done: true, completedAt: s.ends ?? time }
+            : t,
         ),
-        completed: [...prev.completed, { when: time, minutes, sample }],
+        completed: [
+          ...prev.completed,
+          { when: sample ? time : (s.ends ?? time), minutes, sample },
+        ],
       };
     });
     message(
       sample
-        ? "Sample session added to Growth."
+        ? "Sample session finished. No targets or badges awarded."
         : "Session complete. Take a break!",
     );
   }, []);
@@ -164,7 +205,10 @@ export function useStudy() {
     add(title: string, minutes: number) {
       set({
         ...data,
-        tasks: [...tasks, { title, minutes, done: false, date: localDay() }],
+        tasks: [
+          ...tasks,
+          { id: taskId(), title, minutes, done: false, date: localDay() },
+        ],
       });
     },
     stop() {

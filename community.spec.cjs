@@ -77,7 +77,7 @@ test("Direct Community visit, local actions, sorting, filters, keyboard and tool
   await page.getByRole("searchbox").fill("enzyme");
   await expect(page.locator("article")).toHaveCount(1);
   await page.getByRole("searchbox").fill("");
-  for (const tool of ["Study", "Growth", "Study circles"]) {
+  for (const tool of ["Study", "Study circles"]) {
     await button(page, tool).click();
     await expect(
       dialog.getByRole("heading", { name: tool, exact: true }),
@@ -118,8 +118,8 @@ test("Responsive feed and reduced motion", async ({ page }) => {
   await expect(page.getByRole("dialog")).toBeVisible();
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
   await page.keyboard.press("Escape");
-  await button(page, "Growth").click();
-  await expect(page.getByText("Sample achievements")).toBeVisible();
+  await page.getByRole("link", { name: "Growth" }).click();
+  await expect(page.getByText("0 of 5 earned")).toBeVisible();
 });
 test("Community note opens route from the live 3D room", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });

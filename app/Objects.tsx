@@ -117,8 +117,7 @@ function Cabinet({ x }: { x: number }) {
     </group>
   );
 }
-export function Desk() {
-  const { day } = useContext(Actions);
+export function Desk({ earned }: { earned: number }) {
   return (
     <>
       <Box
@@ -139,7 +138,7 @@ export function Desk() {
       <Hot id={Action.Achievements} p={[-0.071, 0.787, -0.011]}>
         <Model name="laptop" scale={1.53} />
         <Print
-          id={day ? "day-screen" : "screen"}
+          id={"screen:" + earned}
           p={[0, 0.188, -0.226]}
           w={0.445}
           h={0.276}

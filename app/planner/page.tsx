@@ -88,8 +88,11 @@ export default function PlannerPage() {
                   <span>{items[id]}</span>
                 </>
               );
-              return id === Action.Community ? (
-                <a key={id} href="/community">
+              return id === Action.Community || id === Action.Growth ? (
+                <a
+                  key={id}
+                  href={id === Action.Community ? "/community" : "/growth"}
+                >
                   {content}
                 </a>
               ) : (

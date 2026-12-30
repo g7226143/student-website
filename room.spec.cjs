@@ -41,7 +41,7 @@ test("Keyboard, focus return, no WebGL, lighting and all shortcuts", async ({
   await expect(page.locator("main")).toHaveAttribute("data-room", "failed");
   await button(page, "Daylight").click();
   await expect(button(page, "Night mode")).toBeVisible();
-  for (const name of ["Study", "Growth"]) {
+  for (const name of ["Study"]) {
     const trigger = button(page, name);
     await trigger.focus();
     await page.keyboard.press("Enter");
@@ -53,6 +53,9 @@ test("Keyboard, focus return, no WebGL, lighting and all shortcuts", async ({
   await button(page, "View achievements").click();
   await expect(heading(page, "Achievements")).toBeVisible();
   expect(models).toEqual([]);
+  await page.keyboard.press("Escape");
+  await button(page, "Growth").click();
+  await expect(page).toHaveURL(url + "/growth");
 });
 
 test("Timer, note, sample progress and group preview persist locally", async ({
@@ -71,11 +74,9 @@ test("Timer, note, sample progress and group preview persist locally", async ({
   );
   await button(page, "Resume timer").click();
   await button(page, "Preview completion").click();
-  await expect(heading(page, "Growth")).toBeVisible();
-  await expect(
-    page.getByText("0 focus minutes · 1 sample session"),
-  ).toBeVisible();
-  await page.keyboard.press("Escape");
+  await button(page, "See your growth").click();
+  await expect(page.getByText("0 of 5 earned")).toBeVisible();
+  await expect(page.getByText("Focus minutes", { exact: true })).toHaveCount(0);
   await page.getByRole("link", { name: "Community" }).click();
   await expect(page).toHaveURL(url + "/community");
   await button(page, "Study circles").click();
@@ -98,7 +99,10 @@ test("Custom task and ordinary timer finish without preview credit", async ({
     .click();
   await page.clock.fastForward(302000);
   await button(page, "See your growth").click();
-  await expect(page.getByText("5 focus minutes")).toBeVisible();
+  await expect(
+    page.getByText("Focus minutes", { exact: true }).locator(".."),
+  ).toHaveText(/5\s*Focus minutes/);
+  await expect(page.getByText("1 of 5 earned")).toBeVisible();
 });
 
 test("Short and narrow screens keep all study shortcuts and dialog controls reachable", async ({
@@ -188,7 +192,7 @@ test.describe("Live WebGL", () => {
           ),
         ),
     );
-    await check(211, 337, "Growth");
+
     await check(175, 517, "Study");
     await button(page, "Desk").click();
     await page.waitForFunction(
@@ -204,5 +208,20 @@ test.describe("Live WebGL", () => {
     await page.touchscreen.tap(261, 313);
     await expect(page).toHaveURL(url + "/planner", { timeout: 30000 });
     expect(errors).toEqual([]);
+    await page.getByRole("link", { name: "Study room" }).click();
+    await expect(page.locator("main")).toHaveAttribute("data-room", "live", {
+      timeout: 90000,
+    });
+    await button(page, "Shelf").click();
+    await page.waitForFunction(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => resolve(true)),
+          ),
+        ),
+    );
+    await page.touchscreen.tap(211, 337);
+    await expect(page).toHaveURL(url + "/growth", { timeout: 15000 });
   });
 });
