@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { Icon, featureIcons } from "../Icon";
+import { Icon } from "../Icon";
 import Panel from "../Panels";
-import { Action, dock, items } from "../items";
+import { Shortcuts } from "../study-ui/Shortcuts";
+import { Action } from "../items";
 import { useStudy, timeText, localDay } from "../study";
 import { usePlanner } from "./usePlanner";
 import { PlanCard, Due } from "./PlanCard";
@@ -11,7 +12,7 @@ import { daily, Today, TaskEditor } from "./Today";
 import { Budget } from "./Budget";
 import { commitments, stats, type Plan } from "./schedule";
 import { duration, label } from "./deadline";
-import c from "../community/community.module.css";
+import c from "../study-ui/shell.module.css";
 import s from "./planner.module.css";
 
 export default function PlannerPage() {
@@ -76,42 +77,15 @@ export default function PlannerPage() {
       </div>
       <div className={c.grid}>
         <div className={c.rail}>
-          <div className={c.nav} role="navigation" aria-label="Study shortcuts">
-            <a href="/">
-              <Icon name="home" />
-              <span>Study room</span>
-            </a>
-            {dock.map((id) => {
-              const content = (
-                <>
-                  <Icon name={featureIcons[id]} />
-                  <span>{items[id]}</span>
-                </>
-              );
-              return id === Action.Community || id === Action.Growth ? (
-                <a
-                  key={id}
-                  href={id === Action.Community ? "/community" : "/growth"}
-                >
-                  {content}
-                </a>
-              ) : (
-                <button
-                  key={id}
-                  aria-current={id === Action.Planner ? "page" : undefined}
-                  onClick={() => {
-                    if (id === Action.Planner) {
-                      view(false);
-                      choose(today);
-                      window.scrollTo(0, 0);
-                    } else show(id);
-                  }}
-                >
-                  {content}
-                </button>
-              );
-            })}
-          </div>
+          <Shortcuts
+            active={Action.Planner}
+            className={c.nav}
+            reset={() => {
+              view(false);
+              choose(today);
+              window.scrollTo(0, 0);
+            }}
+          />
         </div>
         <main className={c.center + " " + s.work}>
           <div className={c.heading}>

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { Sheet } from "../community/Sheet";
-import c from "../community/community.module.css";
+import { Sheet } from "../study-ui/Sheet";
+import c from "../study-ui/shell.module.css";
 import s from "./planner.module.css";
 import { deadline, shift, duration } from "./deadline";
 import {

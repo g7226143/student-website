@@ -1,8 +1,8 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Icon } from "../Icon";
 import { categories, type Post } from "./data";
 import type { FeedState } from "./useFeed";
-import { PostCard } from "./PostCard";
+import { PostCard, avatarTone, initials } from "./PostCard";
 import { Sheet } from "./Sheet";
 import s from "./community.module.css";
 
@@ -39,6 +39,14 @@ export function Feed({
       });
     });
   }
+  const opened = useRef(false);
+  useEffect(() => {
+    if (!now || opened.current) return;
+    opened.current = true;
+    const id = new URL(location.href).searchParams.get("post");
+    const post = feed.examples.find((item) => item.id === id);
+    if (post) show({ post, comments: false });
+  }, [now, feed.examples]);
   const current = detail?.post;
   const replies = current
     ? [...current.comments, ...reactions(current.id).activity.replies]
@@ -125,21 +133,43 @@ export function Feed({
       {current && (
         <Sheet
           title="Post details"
-          close={() => show(null)}
+          close={() => {
+            show(null);
+            const url = new URL(location.href);
+            if (url.searchParams.has("post")) {
+              url.searchParams.delete("post");
+              history.replaceState(history.state, "", url);
+            }
+          }}
           comments={detail.comments}
         >
           <PostCard post={current} now={now} {...reactions(current.id)} />
           <div className={s.replies}>
             <h3>Comments ({replies.length})</h3>
-            <div aria-live="polite">
-              {!replies.length && <p>No comments yet.</p>}
-              {replies.map((r, i) => (
-                <p key={i}>
-                  <strong>{r.author}</strong> {r.body}
+            <div className={s.replyList} aria-live="polite">
+              {!replies.length && (
+                <p className={s.noReplies}>
+                  No comments yet. Start the thread.
                 </p>
+              )}
+              {replies.map((r, i) => (
+                <div className={s.replyItem} key={i}>
+                  <span
+                    className={s.avatarSm}
+                    data-tone={avatarTone(r.author)}
+                    aria-hidden="true"
+                  >
+                    {initials(r.author)}
+                  </span>
+                  <div className={s.replyBody}>
+                    <strong>{r.author}</strong>
+                    <p>{r.body}</p>
+                  </div>
+                </div>
               ))}
             </div>
             <form
+              className={s.replyForm}
               onSubmit={(e) => {
                 e.preventDefault();
                 const entry = e.currentTarget.elements.namedItem(

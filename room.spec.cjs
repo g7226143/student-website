@@ -41,14 +41,13 @@ test("Keyboard, focus return, no WebGL, lighting and all shortcuts", async ({
   await expect(page.locator("main")).toHaveAttribute("data-room", "failed");
   await button(page, "Daylight").click();
   await expect(button(page, "Night mode")).toBeVisible();
-  for (const name of ["Study"]) {
-    const trigger = button(page, name);
-    await trigger.focus();
-    await page.keyboard.press("Enter");
-    await expect(heading(page, name)).toBeFocused();
-    await page.keyboard.press("Escape");
-    await expect(trigger).toBeFocused();
-  }
+  await button(page, "Study").press("Enter");
+  await expect(page).toHaveURL(url + "/study");
+  await button(page, "Focus timer").press("Enter");
+  await expect(heading(page, "Study")).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Focus timer")).toBeFocused();
+  await page.getByRole("link", { name: "Study room" }).click();
   await button(page, "Room settings").click();
   await button(page, "View achievements").click();
   await expect(heading(page, "Achievements")).toBeVisible();
@@ -68,7 +67,7 @@ test("Timer, note, sample progress and group preview persist locally", async ({
   await button(page, "Pause timer").click();
   await page.getByLabel("Study notes").fill("Check the Newton example");
   await page.reload();
-  await button(page, "Study").click();
+  await page.getByRole("button", { name: /Study timer ·/ }).click();
   await expect(page.getByLabel("Study notes")).toHaveValue(
     "Check the Newton example",
   );

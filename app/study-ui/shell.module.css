@@ -1,0 +1,417 @@
+.page {
+  --bg: #091514;
+  --surface: var(--panel);
+  --soft: #172c28;
+  --ink: var(--paper);
+  --sub: var(--muted);
+  --dim: #9ab0a8;
+  --accent: var(--lime);
+  --line: color-mix(in srgb, var(--hair) 62%, transparent);
+  --columns: minmax(170px, 0.75fr) minmax(0, 2.45fr) minmax(235px, 1fr);
+  --gap: clamp(22px, 3.1vw, 54px);
+  color: var(--ink);
+  background: var(--bg);
+  min-height: 100dvh;
+}
+.page[data-light="true"] {
+  color-scheme: light;
+  --bg: #f2f2e8;
+  --surface: #fffff8;
+  --soft: #e6ecdf;
+  --ink: #142c24;
+  --sub: #38534a;
+  --dim: #536961;
+  --accent: #36602c;
+  --line: #254d392f;
+}
+.page :focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+.page a {
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  align-items: center;
+}
+.page svg:not(.diagram) {
+  width: 20px;
+  height: 20px;
+}
+.page
+  :where(
+    button:not(:global(.primary)):not(:global(.round)):not(
+        dialog:not(.sheet) button
+      )
+  ) {
+  color: inherit;
+  background: none;
+  border-color: transparent;
+  font-weight: 500;
+}
+.page button:global(.round) {
+  background: var(--soft);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.page button:global(.primary) {
+  min-height: 46px;
+  gap: 9px;
+}
+.page button:global(.primary):hover svg {
+  transform: none;
+}
+.bar,
+.grid {
+  width: min(1320px, 92vw);
+  display: grid;
+  grid-template-columns: var(--columns);
+  gap: var(--gap);
+  margin: auto;
+}
+.top {
+  position: sticky;
+  z-index: 5;
+  top: 0;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--line);
+}
+.bar {
+  align-items: center;
+  min-height: 84px;
+}
+.page .brand {
+  font-size: clamp(23px, 2vw, 30px);
+  text-shadow: none;
+  white-space: nowrap;
+  min-height: 44px;
+}
+.page .brand svg:not(.diagram) {
+  width: 1.05em;
+  height: 1.05em;
+  color: var(--accent);
+}
+.controls,
+.heading,
+.sheetHead {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.controls {
+  justify-content: flex-end;
+}
+.sheet input::placeholder,
+.sheet textarea::placeholder {
+  color: var(--dim);
+}
+.grid {
+  align-items: start;
+  padding: 40px 0 84px;
+}
+.rail {
+  position: sticky;
+  top: 119px;
+}
+.nav {
+  display: grid;
+  gap: 6px;
+}
+.page .rail :is(button, a) {
+  padding: 0 14px;
+  color: var(--sub);
+  justify-content: flex-start;
+  font-size: 15px;
+  gap: 13px;
+  min-height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+}
+.page .rail :is(button, a):hover,
+.page .rail [aria-pressed="true"] {
+  background: var(--soft);
+  color: var(--accent);
+}
+.page .rail [aria-current="page"] {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+  font-weight: 600;
+  position: relative;
+}
+.nav [aria-current="page"]:after {
+  content: "";
+  height: 20px;
+  width: 3px;
+  position: absolute;
+  left: 0;
+  background: currentColor;
+  border-radius: 6px;
+  animation: arrive 0.23s ease;
+}
+.page .center {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  background: none;
+  min-width: 0;
+}
+.heading {
+  justify-content: space-between;
+}
+.heading h1 {
+  font: normal clamp(48px, 4.5vw, 70px)/1.04 var(--serif);
+  letter-spacing: -0.055em;
+}
+.heading em {
+  color: var(--accent);
+}
+.page .timer {
+  color: var(--accent);
+  background: var(--soft);
+  margin-bottom: 14px;
+}
+.diagram {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  margin-top: 17px;
+  padding: 0;
+  border: 0;
+}
+.sheetHead h2 {
+  font: normal 23px/1.15 var(--serif);
+  letter-spacing: -0.025em;
+  margin-bottom: 15px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sheet {
+  width: min(660px, 94vw);
+  color: var(--ink);
+  background: var(--surface);
+  border-color: var(--line);
+  max-height: 90dvh;
+}
+.sheet > div {
+  padding: 0 24px 24px;
+}
+.sheetHead {
+  position: sticky;
+  top: 0;
+  padding: 17px 0;
+  background: var(--surface);
+  justify-content: space-between;
+  z-index: 1;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 15px;
+}
+.sheetHead h2 {
+  font-size: 30px;
+  margin: 0;
+}
+.sheet p {
+  color: var(--sub);
+}
+.compose {
+  display: grid;
+  gap: 15px;
+}
+.compose label {
+  font-size: 14px;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.sheet :is(input, textarea, select) {
+  color: var(--ink);
+  font-size: 16px;
+  min-width: 0;
+  background: var(--bg);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 12px;
+  width: 100%;
+}
+.compose p {
+  font-size: 14px;
+  color: var(--dim);
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(9px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .grid {
+    animation: arrive 0.22s ease-out;
+  }
+}
+@media (max-width: 1140px) {
+  .page {
+    --columns: 179px minmax(0, 1fr) 234px;
+    --gap: 18px;
+  }
+  .bar,
+  .grid {
+    width: 96vw;
+  }
+}
+@media (max-width: 985px) {
+  .page {
+    --columns: 186px minmax(0, 1fr);
+  }
+  .bar {
+    grid-template-columns: 175px 1fr auto;
+  }
+  .bar,
+  .grid {
+    width: 94vw;
+  }
+}
+@media (max-width: 800px) {
+  .page {
+    --columns: minmax(0, 1fr);
+  }
+  .grid,
+  .bar {
+    width: min(94%, 670px);
+  }
+  .bar {
+    grid-template-columns: 1fr auto;
+    gap: 9px;
+    padding: 11px 0;
+  }
+  .top {
+    position: relative;
+  }
+  .rail {
+    position: fixed;
+    top: auto;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(96%, 600px);
+    z-index: 4;
+  }
+  .nav {
+    display: flex;
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--line);
+    border-radius: 21px;
+    padding: 6px;
+    gap: 1px;
+  }
+  .page .nav :is(button, a) {
+    flex: 1;
+    min-width: 0;
+    min-height: 58px;
+    flex-direction: column;
+    gap: 5px;
+    padding: 6px 0;
+    justify-content: center;
+    font-size: 12px;
+    line-height: 1.1;
+    text-align: center;
+  }
+  .nav [aria-current="page"]:after {
+    height: 2px;
+    width: 26px;
+    top: 0;
+    left: calc(50% - 13px);
+  }
+  .grid {
+    padding: 20px 0 100px;
+  }
+  .heading h1 {
+    font-size: 43px;
+  }
+  .page .controls button:global(.primary) {
+    padding: 0 13px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .controls {
+    gap: 6px;
+  }
+  .sheet {
+    width: 100%;
+    max-width: none;
+    margin: auto 0 0;
+    border-radius: 24px 24px 0 0;
+  }
+  .sheet > div {
+    padding: 0 17px max(24px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 450px) {
+  .page .brand {
+    font-size: 21px;
+    gap: 6px;
+  }
+  .page .controls button:global(.primary) svg {
+    display: none;
+  }
+  .page .nav :is(button, a) {
+    font-size: 11px;
+  }
+  .page .nav button:last-child {
+    flex-grow: 1.35;
+  }
+}
+@media (max-width: 360px) {
+  .page .brand {
+    font-size: 18px;
+  }
+  .page .controls button:global(.primary) {
+    padding: 0 9px;
+    font-size: 13px;
+  }
+  .page .nav :is(button, a) {
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+.page dialog:not(.sheet) {
+  color-scheme: dark;
+  color: var(--paper);
+}
+.page dialog:not(.sheet) :focus-visible {
+  outline-color: var(--lime);
+}
+.page .nav a {
+  font-weight: 500;
+}
+.page .rail [aria-current="page"] {
+  color: var(--accent);
+  font-weight: bold;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
+.page .nav :is(button, a):hover {
+  color: var(--accent);
+}
+.page .center button {
+  scroll-margin: 100px 0;
+}
+@media (max-width: 800px) {
+  .page .nav :is(button, a) {
+    padding-inline: 2px;
+  }
+}

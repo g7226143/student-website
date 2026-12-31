@@ -1,14 +1,15 @@
 "use client";
 import { useEffect, useState, useRef } from "react";
-import { Action, dock, items } from "../items";
-import { Icon, featureIcons } from "../Icon";
+import { Shortcuts } from "../study-ui/Shortcuts";
+import { Action } from "../items";
+import { Icon } from "../Icon";
 import Panel from "../Panels";
 import { localDay, useStudy, timeText } from "../study";
 import { useGrowth } from "./useGrowth";
 import { Progress } from "./Progress";
 import { Badges } from "./Badges";
 import { Leaderboard } from "./Leaderboard";
-import c from "../community/community.module.css";
+import c from "../study-ui/shell.module.css";
 import s from "./growth.module.css";
 
 export default function Growth() {
@@ -73,41 +74,7 @@ export default function Growth() {
       </div>
       <div className={c.grid}>
         <div className={c.rail}>
-          <div className={c.nav} role="navigation" aria-label="Study shortcuts">
-            <a href="/">
-              <Icon name="home" />
-              <span>Study room</span>
-            </a>
-            {dock.map((id) => {
-              const content = (
-                <>
-                  <Icon name={featureIcons[id]} />
-                  <span>{items[id]}</span>
-                </>
-              );
-              if (id === Action.Study)
-                return (
-                  <button key={id} onClick={focus}>
-                    {content}
-                  </button>
-                );
-              return (
-                <a
-                  key={id}
-                  aria-current={id === Action.Growth ? "page" : undefined}
-                  href={
-                    id === Action.Planner
-                      ? "/planner"
-                      : id === Action.Community
-                        ? "/community"
-                        : "#progress"
-                  }
-                >
-                  {content}
-                </a>
-              );
-            })}
-          </div>
+          <Shortcuts active={Action.Growth} className={c.nav} />
         </div>
         <main id="progress" className={c.center + " " + s.work}>
           <div className={c.heading}>

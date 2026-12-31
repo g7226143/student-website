@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { taskId, localDay, type Study, type Task } from "../study";
-import { Sheet } from "../community/Sheet";
-import c from "../community/community.module.css";
+import { Sheet } from "../study-ui/Sheet";
+import c from "../study-ui/shell.module.css";
 import { Icon } from "../Icon";
 import { Progress } from "./PlanCard";
 import { label, shift, duration } from "./deadline";

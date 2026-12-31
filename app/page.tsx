@@ -466,7 +466,11 @@ export default function Page() {
               ref={(el) => {
                 dockRefs.current[id] = el;
               }}
-              onClick={(e) => select(id, e.currentTarget)}
+              onClick={(e) =>
+                id === Action.Study
+                  ? window.location.assign("/study")
+                  : select(id, e.currentTarget)
+              }
             >
               <Icon name={featureIcons[id]} />
               {items[id]}

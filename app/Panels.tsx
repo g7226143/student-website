@@ -106,6 +106,9 @@ function Focus({
       />
       <details>
         <summary>Study resources</summary>
+        <a href="/study" style={{ color: "var(--lime)" }}>
+          Browse Study Resources
+        </a>
         <h3>Active recall</h3>
         <p>
           Close your book. Write three things you remember, then check your
@@ -214,7 +217,7 @@ export default function Panel({
   returnTo = "room",
   ...props
 }: Props & {
-  returnTo?: "room" | "Community" | "Planner" | "Growth";
+  returnTo?: "room" | "Community" | "Planner" | "Growth" | "Study Resources";
   mode: number;
   close: () => void;
   children: React.ReactNode;

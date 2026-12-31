@@ -77,7 +77,10 @@ test("Direct Community visit, local actions, sorting, filters, keyboard and tool
   await page.getByRole("searchbox").fill("enzyme");
   await expect(page.locator("article")).toHaveCount(1);
   await page.getByRole("searchbox").fill("");
-  for (const tool of ["Study", "Study circles"]) {
+  await expect(
+    page.getByRole("link", { name: "Study", exact: true }),
+  ).toHaveAttribute("href", "/study");
+  for (const tool of ["Study circles"]) {
     await button(page, tool).click();
     await expect(
       dialog.getByRole("heading", { name: tool, exact: true }),
@@ -137,4 +140,25 @@ test("Community note opens route from the live 3D room", async ({ page }) => {
   await button(page, "Object labels").click();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page).toHaveURL(base + "/community", { timeout: 12000 });
+});
+
+test("Community keeps search shortcut, pagination and links to both tools", async ({
+  page,
+}) => {
+  await page.goto(base + "/community");
+  await expect(page.locator("article")).toHaveCount(10);
+  await button(page, "Next").click();
+  await expect(page).toHaveURL(base + "/community?page=2");
+  await page.keyboard.press("/");
+  const search = page.getByRole("searchbox");
+  await expect(search).toBeFocused();
+  await search.fill("enzyme activity");
+  await expect(page.locator("article")).toHaveCount(1);
+  await expect(page).toHaveURL(base + "/community");
+  await page.getByRole("link", { name: "Planner", exact: true }).click();
+  await expect(page).toHaveURL(base + "/planner");
+  await page.getByRole("link", { name: "Growth", exact: true }).click();
+  await expect(page).toHaveURL(base + "/growth");
+  await page.getByRole("link", { name: "Community", exact: true }).click();
+  await expect(button(page, "Create post")).toBeVisible();
 });

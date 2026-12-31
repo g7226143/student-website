@@ -17,6 +17,7 @@ export function Sidebar({
     }))
     .sort((a, b) => b.count - a.count)
     .slice(0, 4);
+  const peak = Math.max(1, ...subjects.map((item) => item.count));
   return (
     <aside className={s.sidebar}>
       <div className={s.sidebox}>
@@ -30,9 +31,16 @@ export function Sidebar({
             className={s.rank}
             onClick={() => search(subject)}
           >
-            <span>0{i + 1}</span>
-            <strong>{subject}</strong>
-            <small>{count} likes</small>
+            <span className={s.rankIndex}>0{i + 1}</span>
+            <span className={s.rankBody}>
+              <span className={s.rankTop}>
+                <strong>{subject}</strong>
+                <small>{count} likes</small>
+              </span>
+              <span className={s.meter} aria-hidden="true">
+                <i style={{ width: `${Math.round((count / peak) * 100)}%` }} />
+              </span>
+            </span>
           </button>
         ))}
       </div>

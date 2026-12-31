@@ -22,6 +22,7 @@ export default function Community() {
 
   const trigger = useRef<HTMLElement | null>(null);
   const options = useRef<HTMLButtonElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
   function showTool(id: number) {
     trigger.current = more
       ? options.current
@@ -41,6 +42,25 @@ export default function Community() {
     try {
       setDay(localStorage.getItem("after-hours:day") === "true");
     } catch {}
+  }, []);
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      )
+        return;
+      if (document.querySelector("dialog[open]")) return;
+      e.preventDefault();
+      searchInput.current?.focus();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
   function changeLight() {
     setDay(!day);
@@ -68,12 +88,16 @@ export default function Community() {
           <label className={s.search}>
             <Icon name="search" />
             <input
+              ref={searchInput}
               type="search"
               value={feed.query}
               aria-label="Search community"
               placeholder="Search posts, subjects or students"
               onChange={(e) => feed.search(e.target.value)}
             />
+            <kbd className={s.kbd} aria-hidden="true">
+              /
+            </kbd>
           </label>
           <div className={s.controls}>
             <button
